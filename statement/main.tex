@@ -1,0 +1,239 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[UFT8]{ctex}
+\usepackage{indentfirst}
+\usepackage[
+    backend=biber,
+    style=ieee,
+    sorting=none,
+    bibencoding=utf8
+]{biblatex}
+\addbibresource{reference.bib}
+\nocite{*} 
+\setlength{\parindent}{2em}
+\usepackage{listings}
+\usepackage{geometry}
+\geometry{a4paper, margin=2cm}
+\usepackage{fontspec}
+\setmonofont{Noto Sans CJK SC}[Scale=0.9]
+
+\title{基于监控的轻量化高效无感人脸识别考勤系统技术报告 }
+\author{author}
+\date{December 2025}
+\begin{document}
+
+\maketitle
+
+\section{摘要}
+本报告详细介绍了一套基于监控的轻量化高效无感人脸识别考勤系统的设计与实现。该系统采用先进的计算机视觉技术和分布式架构，实现了课堂考勤的自动化、智能化和无感化。系统由监控视频流识别端、监控管理端、交互 Server 端、用户 Client 端和数据库端五个核心模块组成，具有实时性强、识别准确率高、部署成本低、用户体验好等特点。\\
+
+报告首先阐述了系统的整体架构设计，包括各模块的功能定位和交互关系；然后详细介绍了每个模块的具体实现方案，重点分析了人脸识别算法的选择与优化、多线程处理机制、数据传输与存储策略等关键技术；接着对系统的性能进行了测试分析，验证了系统在不同场景下的稳定性和可靠性；最后总结了系统的优势特点，并对未来的发展方向进行了展望。\\
+
+该系统的成功开发为教育机构、企业等组织提供了一种高效、便捷的考勤管理解决方案，具有重要的实际应用价值和推广前景。
+
+\section{系统设计}
+\subsection{整体架构}
+基于监控的轻量化高效无感人脸识别考勤系统采用分布式架构设计，由五个核心模块组成：监控视频流识别端、监控管理端、交互 Server 端、用户 Client 端和数据库端。各模块之间通过网络进行数据交互，实现了系统的分布式部署和协同工作。\\
+
+系统的整体架构如图所示：\\
+
+\includegraphics[width=0.9\textwidth, keepaspectratio]{生成监控系统架构图.png}\\
+
+\noindent\subsubsection{监控视频流识别端}
+监控视频流识别端是系统的核心模块，负责从监控设备获取视频流，进行人脸检测、特征提取和身份识别，并将识别结果发送给交互 Server 端。该模块采用轻量化的人脸识别算法和多线程处理机制，确保了系统的实时性和准确性。
+
+\noindent\subsubsection{监控管理端}
+监控管理端采用 B/S 架构，提供 Web 界面供管理员对监控设备进行管理，包括监控设备的启动、停止、添加、删除等操作，以及查看操作记录和统计信息。
+
+\noindent\subsubsection{交互 Server 端}
+交互 Server 端作为系统的中枢，负责处理用户的登录信息、接收监控视频识别端的识别结果、向用户发送签到确认信息、接收用户的定位信息等。该模块采用 C/S 架构的 Server 部分，实现了与多个客户端的并发通信。
+
+\noindent\subsubsection{用户 Client 端}
+用户 Client 端是 Android 平台上的应用程序，提供用户登录、接收签到确认信息、发送定位信息、查看签到记录等功能。客户端采用极简主义设计风格，具有良好的用户体验。
+
+\noindent\subsubsection{数据库端}
+数据库端负责存储系统的所有数据，包括学生信息、课程信息、签到记录、教室信息等。数据库采用 SQLite 实现，支持数据的快速查询和修改。
+
+\subsection{技术选型}
+\subsubsection{开发语言与框架}
+\noindent\textbf{后端开发}
+\begin{itemize}
+    \item \textbf{编程语言}：Python 3.8+
+    \item \textbf{Web 框架}：Flask（监控管理端）
+    \item \textbf{网络通信}：Socket（交互 Server 端）
+    \item \textbf{数据库}：SQLite
+\end{itemize}
+
+\noindent\textbf{前端开发}
+\begin{itemize}
+    \item \textbf{Web 前端}：HTML5、CSS3、JavaScript
+    \item \textbf{UI 框架}：Tailwind CSS
+    \item \textbf{图标库}：Font Awesome
+\end{itemize}
+
+\noindent\textbf{移动端开发}
+\begin{itemize}
+    \item \textbf{开发语言}：Java
+    \item \textbf{开发平台}：Android Studio
+    \item \textbf{阈值设置}：0.6（可根据实际情况调整）
+\end{itemize}
+
+\subsubsection{人脸识别技术}
+\textbf{人脸检测}
+\begin{itemize}
+    \item \textbf{算法选择}：Ultra-Light-Fast-face-detector（监控实时监测使用）
+    \item \textbf{特点}：轻量化、速度快、准确率高
+    \item \textbf{模型格式}：ONNX
+    \\
+    \item \textbf{算法选择}：MTCNN（人脸数据采集使用）
+    \item \textbf{特点}：精确度高
+    \item \textbf{模型格式}：pt
+\end{itemize}
+
+\textbf{人脸关键点检测}
+\begin{itemize}
+    \item \textbf{算法选择}：CenterFace
+    \item \textbf{特点}：实时性好、关键点定位准确
+    \item \textbf{模型格式}：ONNX
+\end{itemize}
+
+\textbf{人脸特征提取}
+\begin{itemize}
+    \item \textbf{算法选择}：FaceNet\_VGG2
+    \item \textbf{特点}：特征表达能力强、识别准确率高
+    \item \textbf{优化方式}：ONNX 加速
+\end{itemize}
+
+\textbf{特征比较}
+\begin{itemize}
+    \item \textbf{算法选择}：Cosine Similarity
+    \item \textbf{特点}：计算简单、效果好
+    \item \textbf{阈值设置}：0.6（可根据实际情况调整）
+\end{itemize}
+
+\subsection{系统工作流程}
+系统的整体工作流程如下：
+\begin{enumerate}
+    \item 管理员通过监控管理端启动指定教室的监控设备。
+    \item 监控视频流识别端开始从监控设备采集视频流。
+    \item 对采集到的视频流进行人脸检测、特征提取和身份识别。
+    \item 将识别结果发送给交互 Server 端。
+    \item 交互 Server 端接收识别结果，检查是否符合签到条件（如是否在上课时间内、是否在指定教室内等）。
+    \item 如果符合签到条件，向用户 Client 端发送签到确认信息。
+    \item 用户通过 Client 端接收签到通知，并确认签到。
+    \item Client 端发送用户的定位信息给交互 Server 端。
+    \item 交互 Server 端验证用户的定位信息，确保用户确实在指定教室内。
+    \item 将签到信息记录到数据库中。
+\end{enumerate}
+
+\subsection{项目部分文件结构}
+
+\begin{verbatim}
+lightweight-non-intrusive-fr-attendance-system/
+├── Database.py               - SQLite数据库操作工具类，处理学生、课程、人脸特征等数据
+├── Server_of_Client.py       - 客户端服务器代码，包含服务器停止等功能实现
+├── Server_of_Manager.py      - 管理员端Flask Web服务，处理监控增删改查及记录管理
+├── Demo_of_Face/             - 人脸相关功能实现目录
+│   ├── Realtimeprocess.py    - 实时人脸检测与识别系统主逻辑
+│   ├── CenterFace/           - 人脸对齐相关实现
+│   │   └── CenterFace.py     - 包含人脸对齐和非极大值抑制（NMS）等功能
+│   ├── Ultra_Light_Fast/     - 轻量级人脸检测实现
+│   │   └── Ultra_Light_Fast.py  - 包含人脸检测后处理（解码、NMS）等功能
+│   ├── FaceNet_VGG2/         - 人脸识别模型实现
+│   │   └── FaceNet_VGG2.py   - FaceNet模型加载与识别功能
+│   ├── utils/                - 工具函数目录
+│   │   ├── Monitor_memory.py - 内存监控工具
+│   │   └── Compare.py        - 人脸特征比对工具
+│   └── params/               - 模型参数文件目录（存放.onnx等模型文件）
+│       ├── 20180402-114759-vggface2_onnx.onnx
+│       ├── 20180402-114759-vggface2.pt
+│       ├── version-RFB-640.onnx
+│       └── centerface.onnx
+├── databases/                - SQLite数据库文件目录
+│   ├── db_stu.db             - 学生信息数据库
+│   ├── db_course.db          - 课程-学生关系数据库
+│   ├── db_face.db            - 人脸特征数据库
+│   └── db_class.db           - 教室-课程关系数据库
+├── data/                     - 数据存储目录
+│   ├── stu_data.json         - 学生数据（学号、姓名、课程安排等）
+│   ├── face_data.json        - 人脸特征数据（用于初始化数据库）
+│   ├── Classroom_location.json  - 教室位置坐标信息
+│   ├── Monitor_Classroom.json   - 监控器与教室的对应关系
+│   ├── records.json          - 监控操作记录（启动、停止、增删等）
+│   └── monitors.json         - 监控器配置信息
+└── templates/                - Flask Web页面模板目录
+    ├── record.html           - 监控操作记录页面
+    └── monitor_control_panel.html  - 监控控制面板页面
+\end{verbatim}
+\section{系统测试与运行结果}
+
+测试详见视频
+
+\section{总结与反思}
+\subsection{项目创新点}
+\begin{enumerate}
+    \item \textbf{轻量化算法低门槛部署}：采用Ultra-Light-Fast-face-detector+CenterFace+FaceNet\_VGG2轻量化算法组合，经ONNX格式加速，可在普通GPU设备稳定运行，单路视频流识别平均延迟控制在30ms左右，大幅降低硬件部署成本。
+    \item \textbf{分布式无感化考勤流程}：搭建“识别端-管理端-Server端-Client端-数据库端”分布式架构，实现全链路无感化考勤，用户仅需接收签到通知并上传定位，无需主动打卡。
+    \item \textbf{多线程实时性保障}：识别端引入多线程并发机制，将视频采集、人脸检测等任务并行执行，单路视频流识别帧率稳定在15fps以上，支持多路监控同时处理。
+    \item \textbf{极简移动端交互}：Client端仅保留4项核心功能，操作简化为三步流程，降低用户使用成本，提升系统接受度。
+\end{enumerate}
+
+\subsection{现存不足与未来解决方案}
+\subsubsection{复杂课堂环境识别准确率不足}
+\noindent\textbf{问题}：光线不均、人脸遮挡、戴口罩等干扰导致检测准确率下降\\
+\textbf{方案}：
+\begin{itemize}
+    \item 算法层：引入自适应亮度均衡预处理；根据动态更新的人脸特征信息进行自适应余弦相似度阈值调整；采用分级人脸识别（集成学习）对人脸识别进行细粒度任务划分
+    \item 模型层：根据遮挡场景对特定数据微调出不同的场景下的特征提取模型，根据场景自动调整使用的特征提取模型。
+\end{itemize}
+
+\subsubsection{多模块数据交互一致性与安全性问题}
+\noindent\textbf{问题}：分布式架构下存在数据同步延迟、敏感信息泄露风险。\\
+\textbf{方案}：
+\begin{itemize}
+    \item 一致性：部署分布式时间戳同步与数据库事务机制；
+    \item 安全性：采用AES加密传输敏感数据，设置Server端访问白名单，数据库脱敏存储人脸特征。
+\end{itemize}
+
+\subsubsection{定位精确性问题}
+\noindent\textbf{问题}：手机定位精度不足、弱网环境定位不准确。\\
+\textbf{方案}：
+\begin{itemize}
+    \item 开发移动端离线缓存模块，支持多源定位融合提升弱网定位精度。
+\end{itemize}
+
+\subsubsection{多线程监控信息处理显存开销问题}
+\noindent\textbf{问题}：多路监控同时处理时，显存占用过高。\\
+\textbf{方案}：
+\begin{itemize}
+    \item 每一路线程的特征提取模型占用显存的空间瓶颈；
+    \item 采用统一时间戳以及Redis缓存技术，集中处理人脸特征信息；
+    \item 预期达到16GB显存支持全校所有监控的识别。
+\end{itemize}
+
+\subsubsection{项目心得体会}
+\begin{enumerate}
+    \item 需求导向是技术选型核心，需平衡性能、成本与用户体验，避免盲目追求前沿技术。
+    \item 跨模块协作需统一接口标准，明确数据协议与错误码，可使协作效率大大提升。
+    \item 场景化全链路测试是系统稳定的关键，实验室测试无法替代真实场景验证。
+\end{enumerate}
+
+\subsection{任务分配及生成式AI和github项目说明}
+\textbf{任务分配}：
+\begin{enumerate}
+    \item 移动端：Collaborator A
+    \item 部分数据库：Collaborator B
+    \item 其余部分：Yang Boyu
+\end{enumerate}
+
+\textbf{生成式AI和github项目说明}：
+\begin{enumerate}
+    \item html网页前端（AIGC）
+    \item 部分数据库操作（AIGC）
+    \item 人脸识别模型权重（github）
+    \item 人脸识别代码（基于github官方代码二次开发）
+\end{enumerate}
+
+\printbibliography
+
+\end{document}

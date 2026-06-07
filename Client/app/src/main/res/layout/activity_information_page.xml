@@ -1,0 +1,72 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:layout_marginTop="50dp"
+        android:textSize="45dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="课程1" />
+
+    <TextView
+        android:id="@+id/Text_class1"
+        android:textSize="25dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="" />
+
+    <TextView
+        android:textSize="45dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="课程2" />
+
+    <TextView
+        android:id="@+id/Text_class2"
+        android:textSize="25dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="" />
+
+    <TextView
+        android:textSize="45dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="课程3" />
+
+    <TextView
+        android:id="@+id/Text_class3"
+        android:textSize="25dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="" />
+
+    <TextView
+        android:textSize="45dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="课程4" />
+
+    <TextView
+        android:id="@+id/Text_class4"
+        android:textSize="25dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="" />
+
+    <Button
+        android:id="@+id/Button_Get"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="获取信息" />
+
+    <Button
+        android:id="@+id/Button_Cancel"
+        android:layout_width="155dp"
+        android:layout_height="46dp"
+        android:layout_marginLeft="125dp"
+        android:layout_marginRight="150dp"
+        android:text="回到主页面" />
+</LinearLayout>

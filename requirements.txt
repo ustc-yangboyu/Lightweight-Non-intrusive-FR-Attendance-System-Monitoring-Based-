@@ -1,0 +1,11 @@
+facenet_pytorch==2.6.0
+ipython==8.12.3
+numpy==1.23.5
+onnxruntime_gpu==1.19.2
+opencv_python==4.12.0.88
+psutil==7.0.0
+pycuda==2025.1.2
+tensorrt==10.13.3.9
+torch==2.8.0+cu128
+torchvision==0.23.0+cu128
+Flask==3.1.2

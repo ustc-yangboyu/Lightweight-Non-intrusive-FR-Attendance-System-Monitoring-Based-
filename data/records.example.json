@@ -1,0 +1,18 @@
+[
+  {
+    "type": "start",
+    "monitor_name": "demo-monitor-0",
+    "monitor_port": 0,
+    "timestamp": "2099-01-01T09:00:00.000000",
+    "datetime": "2099-01-01 09:00:00",
+    "status": "running"
+  },
+  {
+    "type": "stop",
+    "monitor_name": "demo-monitor-0",
+    "monitor_port": 0,
+    "timestamp": "2099-01-01T10:30:00.000000",
+    "datetime": "2099-01-01 10:30:00",
+    "status": "standby"
+  }
+]

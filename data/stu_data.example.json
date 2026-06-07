@@ -1,0 +1,40 @@
+{
+    "STU99999001": {
+        "Name": "Alice",
+        "Password_MD5": "5f4dcc3b5aa765d61d8327deb882cf99",
+        "Password_len": 8,
+        "Schedule": [
+            {
+                "Classroom": "R101",
+                "Class_ID": "C0001",
+                "Checkin_time": null,
+                "Class_name": "Demo Course A",
+                "Time_start": "2099-01-01T09:00:00.000000",
+                "Time_end": "2099-01-01T10:30:00.000000"
+            },
+            {
+                "Classroom": "R102",
+                "Class_ID": "C0002",
+                "Checkin_time": null,
+                "Class_name": "Demo Course B",
+                "Time_start": "2099-01-01T14:00:00.000000",
+                "Time_end": "2099-01-01T15:30:00.000000"
+            }
+        ]
+    },
+    "STU99999002": {
+        "Name": "Bob",
+        "Password_MD5": "5f4dcc3b5aa765d61d8327deb882cf99",
+        "Password_len": 8,
+        "Schedule": [
+            {
+                "Classroom": "R103",
+                "Class_ID": "C0003",
+                "Checkin_time": null,
+                "Class_name": "Demo Course C",
+                "Time_start": "2099-01-02T10:00:00.000000",
+                "Time_end": "2099-01-02T11:30:00.000000"
+            }
+        ]
+    }
+}

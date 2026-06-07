@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>监控进程控制面板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                        info: '#86909C',
+                        dark: '#1D2129',
+                        light: '#F2F3F5',
+                        init: '#8E44AD' // 新增初始化中颜色
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-soft': 'pulseSoft 2s infinite',
+                        'bounce-light': 'bounceLight 0.6s ease-out',
+                        'spin-slow': 'spin 3s linear infinite' // 新增慢速旋转动画
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+            .card-shadow {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            }
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes pulseSoft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes bounceLight {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .status-indicator {
+            position: relative;
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .status-indicator::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: inherit;
+            border-radius: 50%;
+            animation: pulseSoft 2s infinite;
+        }
+        
+        .btn-effect {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-effect::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-effect:hover::before {
+            left: 100%;
+        }
+        
+        .input-focus {
+            transition: all 0.3s ease;
+        }
+        
+        .input-focus:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(22, 93, 255, 0.3);
+        }
+        
+        /* 新增初始化中状态的样式 */
+        .init-indicator {
+            animation: spin-slow 3s linear infinite;
+        }
+        
+        .init-card {
+            background: rgba(248, 249, 250, 0.9);
+            border: 1px solid rgba(142, 68, 173, 0.2);
+        }
+        
+        /* 按钮组样式 */
+        .button-group {
+            display: flex;
+            space-x: 3px;
+        }
+        
+        .button-group button {
+            flex: 1;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 min-h-screen font-inter">
+    <!-- 顶部导航栏 -->
+    <nav class="glass-effect sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                    <i class="fa fa-eye text-white text-lg"></i>
+                </div>
+                <h1 class="text-[clamp(1.25rem,2.5vw,1.75rem)] font-bold text-dark">监控进程控制面板</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- 新增：跳转到record界面的按钮 -->
+                <a href="/record" class="btn-effect bg-primary hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    <i class="fa fa-list-alt mr-2"></i>
+                    查看记录
+                </a>
+                <div class="text-sm text-info">
+                    <i class="fa fa-clock-o mr-2"></i>
+                    <span id="currentTime"></span>
+                </div>
+                <div class="status-indicator bg-success ml-2"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+        <!-- 全局控制按钮 -->
+        <div class="animate-fade-in">
+            <h2 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                <i class="fa fa-sliders mr-3 text-primary"></i>
+                全局控制
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <form method="POST" action="/api/monitor/all/start" class="inline">
+                    <button type="submit" class="w-full btn-effect bg-success hover:bg-green-600 text-white font-medium py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-lg">
+                        <i class="fa fa-play-circle mr-2"></i>
+                        一键全部激活
+                    </button>
+                </form>
+                <form method="POST" action="/api/monitor/all/stop" class="inline">
+                    <button type="submit" class="w-full btn-effect bg-danger hover:bg-red-600 text-white font-medium py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-lg">
+                        <i class="fa fa-stop-circle mr-2"></i>
+                        一键全部停止
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 初始化中的监控程序 -->
+        <div class="animate-slide-up">
+            <h2 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                <i class="fa fa-cog fa-spin mr-3 text-init"></i>
+                初始化中的监控程序
+                <span class="ml-2 bg-init text-white text-xs px-2 py-1 rounded-full" id="initCount">0</span>
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="initMonitors">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 运行中的监控程序 -->
+        <div class="animate-slide-up">
+            <h2 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                <i class="fa fa-play mr-3 text-success"></i>
+                运行中的监控程序
+                <span class="ml-2 bg-success text-white text-xs px-2 py-1 rounded-full" id="runningCount">0</span>
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="runningMonitors">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 待机中的监控程序 -->
+        <div class="animate-slide-up">
+            <h2 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                <i class="fa fa-pause mr-3 text-warning"></i>
+                待机中的监控程序
+                <span class="ml-2 bg-warning text-white text-xs px-2 py-1 rounded-full" id="standbyCount">0</span>
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="standbyMonitors">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 添加新监控程序 -->
+        <div class="animate-slide-up">
+            <h2 class="text-xl font-semibold text-dark mb-4 flex items-center">
+                <i class="fa fa-plus-circle mr-3 text-primary"></i>
+                添加新监控程序
+            </h2>
+            <div class="glass-effect rounded-2xl p-8 card-shadow">
+                <form method="POST" action="/api/monitor/add" class="space-y-6" id="addMonitorForm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fa fa-tag mr-2 text-primary"></i>
+                                监控名称
+                            </label>
+                            <input type="text" name="name" required
+                                   class="w-full input-focus px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300"
+                                   placeholder="例如: Web服务器监控">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fa fa-server mr-2 text-primary"></i>
+                                监控端口号
+                            </label>
+                            <input type="number" name="port" required min="0" max="65535"
+                                   class="w-full input-focus px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300"
+                                   placeholder="例如: 8080">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fa fa-cog mr-2 text-primary"></i>
+                            监控描述 (可选)
+                        </label>
+                        <textarea name="description" rows="3"
+                                  class="w-full input-focus px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300"
+                                  placeholder="描述监控程序的功能和用途"></textarea>
+                    </div>
+                    
+                    <div class="flex justify-center">
+                        <button type="submit" class="btn-effect bg-primary hover:bg-blue-600 text-white font-medium py-3 px-8 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-lg">
+                            <i class="fa fa-plus mr-2"></i>
+                            添加监控程序
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知提示 -->
+    <div id="notification" class="fixed top-20 right-6 z-50 transform translate-x-full transition-transform duration-300">
+        <div class="glass-effect rounded-xl p-4 card-shadow max-w-sm">
+            <div class="flex items-center space-x-3">
+                <div id="notificationIcon" class="w-8 h-8 rounded-full flex items-center justify-center">
+                    <i class="fa fa-check text-white"></i>
+                </div>
+                <div>
+                    <div id="notificationTitle" class="font-semibold text-dark"></div>
+                    <div id="notificationMessage" class="text-sm text-gray-600"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 更新当前时间
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // 显示通知
+        function showNotification(title, message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const titleEl = document.getElementById('notificationTitle');
+            const messageEl = document.getElementById('notificationMessage');
+            const iconEl = document.getElementById('notificationIcon');
+            
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+            
+            // 设置图标和颜色
+            if (type === 'success') {
+                iconEl.className = 'w-8 h-8 bg-success rounded-full flex items-center justify-center';
+                iconEl.innerHTML = '<i class="fa fa-check text-white"></i>';
+            } else if (type === 'error') {
+                iconEl.className = 'w-8 h-8 bg-danger rounded-full flex items-center justify-center';
+                iconEl.innerHTML = '<i class="fa fa-times text-white"></i>';
+            } else if (type === 'warning') {
+                iconEl.className = 'w-8 h-8 bg-warning rounded-full flex items-center justify-center';
+                iconEl.innerHTML = '<i class="fa fa-exclamation text-white"></i>';
+            } else if (type === 'init') {
+                iconEl.className = 'w-8 h-8 bg-init rounded-full flex items-center justify-center';
+                iconEl.innerHTML = '<i class="fa fa-cog fa-spin text-white"></i>';
+            }
+            
+            // 显示通知
+            notification.classList.remove('translate-x-full');
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // 格式化时间
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // 计算时长
+        function calculateDuration(startTime) {
+            const start = new Date(startTime);
+            const now = new Date();
+            const duration = now - start;
+            
+            const hours = Math.floor(duration / (1000 * 60 * 60));
+            const minutes = Math.floor((duration % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((duration % (1000 * 60)) / 1000);
+            
+            if (hours > 0) {
+                return `${hours}小时${minutes}分钟${seconds}秒`;
+            } else if (minutes > 0) {
+                return `${minutes}分钟${seconds}秒`;
+            } else {
+                return `${seconds}秒`;
+            }
+        }
+
+        // 创建监控程序卡片
+        function createMonitorCard(monitor) {
+            const isRunning = monitor.status === 'running';
+            const isInit = monitor.init === false; // 检查是否初始化中
+            
+            const card = document.createElement('div');
+            
+            if (isInit) {
+                // 初始化中的卡片样式
+                card.className = 'init-card rounded-2xl p-6 card-shadow';
+            } else {
+                card.className = 'glass-effect rounded-2xl p-6 hover-lift card-shadow';
+                if (!isRunning) {
+                    card.classList.add('opacity-80');
+                }
+            }
+            
+            let statusColor, statusText, timeLabel, timeValue, durationLabel, durationValue, durationColor;
+            
+            if (isInit) {
+                statusColor = 'bg-init';
+                statusText = '初始化中';
+                timeLabel = '创建时间:';
+                timeValue = formatDateTime(monitor.create_time || monitor.start_time);
+                durationLabel = '初始化时长:';
+                durationValue = calculateDuration(monitor.create_time || monitor.start_time);
+                durationColor = 'text-init';
+            } else if (isRunning) {
+                statusColor = 'bg-success';
+                statusText = '正常运行';
+                timeLabel = '启动时间:';
+                timeValue = formatDateTime(monitor.start_time);
+                durationLabel = '运行时长:';
+                durationValue = calculateDuration(monitor.start_time);
+                durationColor = 'text-success';
+            } else {
+                statusColor = 'bg-warning';
+                statusText = '待机中';
+                timeLabel = '上次运行:';
+                timeValue = formatDateTime(monitor.last_run);
+                durationLabel = '待机时长:';
+                durationValue = calculateDuration(monitor.last_run);
+                durationColor = 'text-warning';
+            }
+            
+            let actionButtons = '';
+            if (!isInit) {
+                const actionButton = isRunning 
+                    ? `<form method="POST" action="/api/monitor/stop" class="flex-1">
+                        <input type="hidden" name="port" value="${monitor.port}">
+                        <input type="hidden" name="name" value="${monitor.name}">
+                        <button type="submit" class="w-full btn-effect bg-warning hover:bg-yellow-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300">
+                            <i class="fa fa-pause mr-2"></i>
+                            停止
+                        </button>
+                    </form>`
+                    : `<form method="POST" action="/api/monitor/start" class="flex-1">
+                        <input type="hidden" name="port" value="${monitor.port}">
+                        <input type="hidden" name="name" value="${monitor.name}">
+                        <button type="submit" class="w-full btn-effect bg-success hover:bg-green-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300">
+                            <i class="fa fa-play mr-2"></i>
+                            激活
+                        </button>
+                    </form>`;
+                
+                // 只有非运行状态的监控程序才显示删除按钮
+                const deleteButton = !isRunning ? `
+                    <form method="POST" action="/api/monitor/delete" class="flex-1">
+                        <input type="hidden" name="port" value="${monitor.port}">
+                        <input type="hidden" name="name" value="${monitor.name}">
+                        <button type="submit" class="w-full btn-effect bg-danger hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300">
+                            <i class="fa fa-trash mr-2"></i>
+                            删除
+                        </button>
+                    </form>
+                ` : '';
+                
+                // 根据是否有删除按钮调整布局
+                if (deleteButton) {
+                    actionButtons = `
+                        <div class="flex space-x-3 mt-6">
+                            ${actionButton}
+                            ${deleteButton}
+                        </div>
+                    `;
+                } else {
+                    actionButtons = `
+                        <div class="flex justify-center mt-6">
+                            ${actionButton}
+                        </div>
+                    `;
+                }
+            } else {
+                // 初始化中的卡片显示等待提示
+                actionButtons = `
+                    <div class="flex justify-center items-center mt-6">
+                        <div class="text-center">
+                            <i class="fa fa-cog fa-spin text-init text-xl mb-2"></i>
+                            <div class="text-sm text-init">初始化中...</div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="status-indicator ${statusColor} ${isInit ? 'init-indicator' : ''}"></div>
+                        <h3 class="font-semibold text-dark">${monitor.name}</h3>
+                    </div>
+                    <span class="text-sm text-info">端口: ${monitor.port}</span>
+                </div>
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">${timeLabel}</span>
+                        <span class="text-dark">${timeValue}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">${durationLabel}</span>
+                        <span class="${durationColor} font-medium">${durationValue}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">状态:</span>
+                        <span class="${isInit ? 'text-init' : (isRunning ? 'text-success' : 'text-warning')}">${statusText}</span>
+                    </div>
+                </div>
+                ${actionButtons}
+            `;
+            
+            return card;
+        }
+
+        // 加载监控程序列表
+        function loadMonitors() {
+            fetch('/api/monitor/list')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const initMonitors = document.getElementById('initMonitors');
+                        const runningMonitors = document.getElementById('runningMonitors');
+                        const standbyMonitors = document.getElementById('standbyMonitors');
+                        
+                        // 清空现有内容
+                        initMonitors.innerHTML = '';
+                        runningMonitors.innerHTML = '';
+                        standbyMonitors.innerHTML = '';
+                        
+                        // 分离初始化中的监控程序
+                        const initList = [];
+                        const runningList = [];
+                        const standbyList = [];
+                        
+                        data.monitors.forEach(monitor => {
+                            if (monitor.init === false) {
+                                // 初始化中的监控程序
+                                initList.push(monitor);
+                            } else if (monitor.status === 'running') {
+                                // 运行中的监控程序
+                                runningList.push(monitor);
+                            } else {
+                                // 待机中的监控程序
+                                standbyList.push(monitor);
+                            }
+                        });
+                        
+                        // 更新计数
+                        document.getElementById('initCount').textContent = initList.length;
+                        document.getElementById('runningCount').textContent = runningList.length;
+                        document.getElementById('standbyCount').textContent = standbyList.length;
+                        
+                        // 添加监控卡片
+                        initList.forEach(monitor => {
+                            const card = createMonitorCard(monitor);
+                            initMonitors.appendChild(card);
+                        });
+                        
+                        runningList.forEach(monitor => {
+                            const card = createMonitorCard(monitor);
+                            runningMonitors.appendChild(card);
+                        });
+                        
+                        standbyList.forEach(monitor => {
+                            const card = createMonitorCard(monitor);
+                            standbyMonitors.appendChild(card);
+                        });
+                        
+                        // 添加动画效果
+                        setTimeout(() => {
+                            const cards = document.querySelectorAll('.glass-effect, .init-card');
+                            cards.forEach((card, index) => {
+                                setTimeout(() => {
+                                    card.style.opacity = '1';
+                                    card.style.transform = 'translateY(0)';
+                                }, index * 100);
+                            });
+                        }, 100);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading monitors:', error);
+                    showNotification('加载失败', '无法获取监控程序列表', 'error');
+                });
+        }
+
+        // 表单提交处理
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始加载监控列表
+            loadMonitors();
+            
+            // 定期刷新监控列表
+            setInterval(loadMonitors, 10000); // 每10秒刷新一次
+            
+            // 为所有表单添加提交处理
+            document.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const form = e.target;
+                const formData = new FormData(form);
+                const action = form.action;
+                const method = form.method;
+                
+                // 显示加载状态
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>处理中...';
+                submitBtn.disabled = true;
+                
+                fetch(action, {
+                    method: method,
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('操作成功', data.message || '请求已成功处理');
+                        
+                        // 如果是添加监控，重置表单
+                        if (action.includes('/add')) {
+                            form.reset();
+                        }
+                        
+                        // 重新加载监控列表
+                        setTimeout(() => {
+                            loadMonitors();
+                        }, 500);
+                    } else {
+                        showNotification('操作失败', data.message || '处理请求时发生错误', 'error');
+                    }
+                })
+                .catch(error => {
+                    showNotification('网络错误', '无法连接到服务器，请重试', 'error');
+                    console.error('Error:', error);
+                })
+                .finally(() => {
+                    // 恢复按钮状态
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                });
+            });
+
+            // 添加监控表单验证
+            const addForm = document.getElementById('addMonitorForm');
+            if (addForm) {
+                addForm.addEventListener('submit', function(e) {
+                    const nameInput = this.querySelector('input[name="name"]');
+                    const portInput = this.querySelector('input[name="port"]');
+                    
+                    let isValid = true;
+                    
+                    // 验证名称
+                    if (!nameInput.value.trim()) {
+                        showNotification('验证失败', '监控名称不能为空', 'warning');
+                        isValid = false;
+                    }
+                    
+                    // 验证端口
+                    const port = parseInt(portInput.value);
+                    if (isNaN(port) || port < 0 || port > 65535) {
+                        showNotification('验证失败', '请输入有效的端口号 (0-65535)', 'warning');
+                        isValid = false;
+                    }
+                    
+                    if (!isValid) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        });
+
+        // 页面加载完成后的动画效果
+        window.addEventListener('load', function() {
+            const elements = document.querySelectorAll('.animate-fade-in, .animate-slide-up');
+            elements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

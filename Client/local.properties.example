@@ -1,0 +1,14 @@
+# ---------------------------------------------------------------------------
+# 本文件是 local.properties 的示例。请复制为 local.properties 后修改：
+#     cp local.properties.example local.properties
+#
+# local.properties 已被 .gitignore 忽略，**不要** 把它提交到仓库。
+# ---------------------------------------------------------------------------
+
+# Android SDK 路径（Android Studio 会自动写入，无需手填）
+# sdk.dir=/path/to/your/Android/Sdk
+
+# 客户端要连接的后端 Socket 服务器
+# 构建时由 app/build.gradle.kts 读取并注入到 BuildConfig
+server.host=127.0.0.1
+server.port=8889

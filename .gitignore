@@ -1,0 +1,279 @@
+# =============================================================================
+#  .gitignore
+#  说明：除了常规的构建/缓存产物外，本项目存在大量"学生 PII + 人脸生物特征"，
+#       下面 [PRIVACY] 区段为本项目专属，**严禁** 提交。
+# =============================================================================
+
+
+# =============================================================================
+# [PRIVACY] 项目专属：学生隐私 / 生物特征数据（必须忽略）
+# =============================================================================
+
+# 学生信息（学号、姓名、MD5 密码、课程表）
+data/stu_data.json
+
+# 人脸 512 维特征向量（生物识别 PII，可被反演）
+data/face_data.json
+
+# 人脸原图（最高敏感等级）—— 目录整体忽略，但保留 README 让协作者知道结构
+data/Face_data/*
+!data/Face_data/README.md
+
+# SQLite 数据库（由上述 JSON 生成，仍含全部 PII）
+databases/
+*.db
+*.sqlite
+*.sqlite3
+
+# 监控/签到运行时记录（含时间线、设备信息）
+data/monitors.json
+data/records.json
+data/face_records.json
+data/Monitor_Classroom.json
+data/Classroom_location.json
+
+# 若要保留示例结构，可改用 *.example.json 命名后提交
+# data/stu_data.example.json
+# data/face_data.example.json
+
+
+# =============================================================================
+# [PRIVACY] 本地开发者环境信息（含本机绝对路径 / IP / 密钥等）
+# =============================================================================
+
+# Android SDK 路径、签名等
+Client/local.properties
+Client/**/local.properties
+
+# 任何 .env 系
+.env
+.env.*
+!.env.example
+
+# 密钥 / 证书 / keystore
+*.pem
+*.key
+*.keystore
+*.jks
+*.p12
+*.pfx
+secrets/
+credentials/
+
+
+# =============================================================================
+# Python
+# =============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 打包
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+pip-wheel-metadata/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# 单测 / 类型 / 覆盖率
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.hypothesis/
+
+# IPython / Jupyter
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+
+
+# =============================================================================
+# 模型权重（>200MB，应通过脚本下载而不是入库）
+# =============================================================================
+Demo_of_Face/params/*.onnx
+Demo_of_Face/params/*.pt
+Demo_of_Face/params/*.pth
+Demo_of_Face/params/*.bin
+Demo_of_Face/params/*.safetensors
+*.onnx
+*.pt
+*.pth
+*.h5
+*.ckpt
+*.tflite
+
+# 但仍保留一个 README 说明如何获取
+!Demo_of_Face/params/README.md
+
+
+# =============================================================================
+# Android / Kotlin / Gradle
+# =============================================================================
+
+# 构建输出
+Client/build/
+Client/app/build/
+Client/**/build/
+Client/captures/
+
+# Gradle
+Client/.gradle/
+Client/**/.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# 模块 / Native
+Client/**/.cxx/
+Client/**/.externalNativeBuild/
+*.iml
+
+# IntelliJ / Android Studio
+.idea/
+Client/.idea/
+*.ipr
+*.iws
+
+# 仅保留必要的 IDE 共享文件（按需）
+!.idea/codeStyles/
+!.idea/scopes/
+
+# 签名（千万别提交！）
+release.keystore
+debug.keystore
+
+
+# =============================================================================
+# LaTeX（statement/ 目录下大量 LaTeX 编译产物）
+# =============================================================================
+*.aux
+*.log
+*.lof
+*.lot
+*.toc
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ilg
+*.ind
+*.dvi
+*.ps
+*.brf
+*.thm
+
+# 保留源文件与最终 PDF（最终成稿可按团队约定保留或忽略）
+# 若要忽略 PDF，取消下一行注释
+# statement/*.pdf
+
+
+# =============================================================================
+# 操作系统 / 编辑器元数据
+# =============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# 通用编辑器
+*.swp
+*.swo
+*.swn
+*.bak
+*.tmp
+*.old
+*.orig
+*~.nib
+
+# VS Code（按需保留 settings/launch）
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+
+# Sublime / Vim
+*.sublime-project
+*.sublime-workspace
+
+
+# =============================================================================
+# 日志 / 临时
+# =============================================================================
+*.log
+logs/
+tmp/
+temp/
+.cache/
+
+# OpenCV / 视频帧调试产物
+debug_frames/
+captures/
+*.avi
+*.mp4
+
+# Claude / AI 助手会话产物（本仓库已有 .claude/ 目录）
+.claude/
+.aider*
+.cursor/
+
+
+# =============================================================================
+# 其他
+# =============================================================================
+
+# Node（templates 内引用了 CDN，未来若引入构建工具）
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Python 包配置（手写的可保留，自动生成的忽略）
+pip-log.txt
+pip-delete-this-directory.txt

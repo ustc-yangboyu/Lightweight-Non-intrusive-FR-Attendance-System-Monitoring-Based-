@@ -1,0 +1,11 @@
+[
+  {
+    "name": "demo-monitor-0",
+    "port": 0,
+    "status": "standby",
+    "description": "示例监控器（请按需修改）",
+    "create_time": "2099-01-01T00:00:00.000000",
+    "init": true,
+    "last_run": "2099-01-01T00:00:00.000000"
+  }
+]

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>监控操作记录</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        success: '#00B42A',
+                        warning: '#FF7D00',
+                        danger: '#F53F3F',
+                        info: '#86909C',
+                        dark: '#1D2129',
+                        light: '#F2F3F5'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            .card-shadow {
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            }
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 min-h-screen font-inter">
+    <!-- 顶部导航栏 -->
+    <nav class="glass-effect sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                    <i class="fa fa-history text-white text-lg"></i>
+                </div>
+                <h1 class="text-[clamp(1.25rem,2.5vw,1.75rem)] font-bold text-dark">监控操作记录</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="/" class="btn-effect bg-primary hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105">
+                    <i class="fa fa-arrow-left mr-2"></i>
+                    返回控制面板
+                </a>
+                <div class="text-sm text-info">
+                    <i class="fa fa-clock-o mr-2"></i>
+                    <span id="currentTime"></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+        <!-- 操作统计 -->
+        <div class="glass-effect rounded-2xl p-8 card-shadow">
+            <h2 class="text-xl font-semibold text-dark mb-6 flex items-center">
+                <i class="fa fa-bar-chart mr-3 text-primary"></i>
+                操作统计
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-6 text-center hover-lift">
+                    <div class="text-3xl font-bold text-success mb-2">{{ stats.start }}</div>
+                    <div class="text-sm text-gray-600">启动操作</div>
+                    <i class="fa fa-play-circle text-success text-2xl mt-3"></i>
+                </div>
+                <div class="bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl p-6 text-center hover-lift">
+                    <div class="text-3xl font-bold text-warning mb-2">{{ stats.stop }}</div>
+                    <div class="text-sm text-gray-600">停止操作</div>
+                    <i class="fa fa-stop-circle text-warning text-2xl mt-3"></i>
+                </div>
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-6 text-center hover-lift">
+                    <div class="text-3xl font-bold text-primary mb-2">{{ stats.add }}</div>
+                    <div class="text-sm text-gray-600">添加操作</div>
+                    <i class="fa fa-plus-circle text-primary text-2xl mt-3"></i>
+                </div>
+                <div class="bg-gradient-to-r from-red-50 to-red-100 rounded-xl p-6 text-center hover-lift">
+                    <div class="text-3xl font-bold text-danger mb-2">{{ stats.delete }}</div>
+                    <div class="text-sm text-gray-600">删除操作</div>
+                    <i class="fa fa-trash text-danger text-2xl mt-3"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作记录列表 -->
+        <div class="glass-effect rounded-2xl p-8 card-shadow">
+            <h2 class="text-xl font-semibold text-dark mb-6 flex items-center">
+                <i class="fa fa-list mr-3 text-primary"></i>
+                最近操作记录 (显示最近50条)
+            </h2>
+            
+            {% if records and records|length > 0 %}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200">
+                            <th class="text-left py-4 px-2 font-semibold text-gray-700">序号</th>
+                            <th class="text-left py-4 px-2 font-semibold text-gray-700">操作类型</th>
+                            <th class="text-left py-4 px-2 font-semibold text-gray-700">监控程序</th>
+                            <th class="text-left py-4 px-2 font-semibold text-gray-700">操作时间</th>
+                            <th class="text-left py-4 px-2 font-semibold text-gray-700">当前状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200">
+                            <td class="py-4 px-2 text-gray-600">{{ loop.index }}</td>
+                            <td class="py-4 px-2">
+                                {% if record.type == 'start' %}
+                                <span class="bg-green-100 text-success px-2 py-1 rounded-full text-xs font-medium">启动监控</span>
+                                {% elif record.type == 'stop' %}
+                                <span class="bg-orange-100 text-warning px-2 py-1 rounded-full text-xs font-medium">停止监控</span>
+                                {% elif record.type == 'add' %}
+                                <span class="bg-blue-100 text-primary px-2 py-1 rounded-full text-xs font-medium">添加监控</span>
+                                {% elif record.type == 'delete' %}
+                                <span class="bg-red-100 text-danger px-2 py-1 rounded-full text-xs font-medium">删除监控</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 px-2">
+                                <div class="font-medium text-gray-800">{{ record.monitor_name }}</div>
+                                <div class="text-xs text-gray-500">端口: {{ record.monitor_port }}</div>
+                            </td>
+                            <td class="py-4 px-2 text-gray-600">{{ record.datetime }}</td>
+                            <td class="py-4 px-2">
+                                {% if record.type == 'delete' %}
+                                <span class="text-gray-400 text-xs">已删除</span>
+                                {% else %}
+                                    {% if monitor_status and record.monitor_port in monitor_status %}
+                                        {% if monitor_status[record.monitor_port] == 'running' %}
+                                        <span class="bg-green-100 text-success px-2 py-1 rounded-full text-xs font-medium">运行中</span>
+                                        {% else %}
+                                        <span class="bg-orange-100 text-warning px-2 py-1 rounded-full text-xs font-medium">待机中</span>
+                                        {% endif %}
+                                    {% else %}
+                                    <span class="text-gray-400 text-xs">未知</span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <i class="fa fa-inbox text-gray-300 text-4xl mb-4"></i>
+                <div class="text-gray-500">暂无操作记录</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // 更新当前时间
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // 页面加载动画
+        window.addEventListener('load', function() {
+            const elements = document.querySelectorAll('.glass-effect');
+            elements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>
